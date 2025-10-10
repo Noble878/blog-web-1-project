@@ -2,71 +2,67 @@
 
 require 'config/database.php';
 
-if(isset($_GET['id'])){
+// check if a user ID is passed in the URL
+if (isset($_GET['id'])) {
 
-$id = filter_var($_GET['id'], FILTER_SANITIZE_NUMBER_INT);
+    // clean the user ID from the URL
+    $id = filter_var($_GET['id'], FILTER_SANITIZE_NUMBER_INT);
 
-//fetch user from database
+    // 1️⃣ Fetch user data from database
+    $select_user_stmt = $connection->prepare("SELECT * FROM users WHERE id = ?");
+    $select_user_stmt->bind_param("i", $id);
+    $select_user_stmt->execute();
+    $user_result = $select_user_stmt->get_result();
 
-$query = "SELECT * FROM users WHERE id =$id";
-$result = mysqli_query($connection, $query);
-$user = mysqli_fetch_assoc($result);
+    // make sure exactly one user is found
+    if ($user_result->num_rows === 1) {
+        $user = $user_result->fetch_assoc();
 
-//make sure we only get 1 user
+        // handle avatar (for future feature)
+        $avatar_name = $user['avatar'];
+        $avatar_path = '../images/' . $avatar_name;
 
-if(mysqli_num_rows($result)==1){
-    //avatar part for future
-    
-    
-    
-
-
-
-}
-
-
-
-
-//fetch all thumbnails of users post and delete them
-
-$thumbnails_query = "SELECT thumbnail FROM posts WHERE author_id=$id";
-$thumbnails_result = mysqli_query($connection, $thumbnails_query);
-
-if(mysqli_num_rows($thumbnails_result)>0){
-    while($thumbnail = mysqli_fetch_assoc($thumbnails_result)){
-        $thumbnail_path = '../images/' . $thumbnail['thumbnail'];
-
-        //delete from folder
-        if($thumbnail_path){
-            unlink($thumbnail_path);
+        // delete avatar file if it exists
+        if ($avatar_path && file_exists($avatar_path)) {
+            unlink($avatar_path);
         }
     }
+
+    $select_user_stmt->close();
+
+    // 2️⃣ Fetch and delete all post thumbnails that belong to this user
+    $select_thumbnails_stmt = $connection->prepare("SELECT thumbnail FROM posts WHERE author_id = ?");
+    $select_thumbnails_stmt->bind_param("i", $id);
+    $select_thumbnails_stmt->execute();
+    $thumbnails_result = $select_thumbnails_stmt->get_result();
+
+    // loop through all thumbnails and remove them from the images folder
+    if ($thumbnails_result->num_rows > 0) {
+        while ($thumbnail = $thumbnails_result->fetch_assoc()) {
+            $thumbnail_path = '../images/' . $thumbnail['thumbnail'];
+            if ($thumbnail_path && file_exists($thumbnail_path)) {
+                unlink($thumbnail_path);
+            }
+        }
+    }
+
+    $select_thumbnails_stmt->close();
+
+    // 3️⃣ Delete the user from the database
+    $delete_user_stmt = $connection->prepare("DELETE FROM users WHERE id = ?");
+    $delete_user_stmt->bind_param("i", $id);
+    $delete_user_stmt->execute();
+
+    // check if deletion succeeded
+    if ($delete_user_stmt->errno) {
+        $_SESSION['delete-user'] = "couldn't delete {$user['firstname']} {$user['lastname']}";
+    } else {
+        $_SESSION['delete-user-success'] = "{$user['firstname']} {$user['lastname']} deleted";
+    }
+
+    $delete_user_stmt->close();
 }
 
-
-
-
-
-
-
-
-//delete user from database
-
-$delete_user_query = "DELETE FROM users WHERE id=$id";
-$delete_user_result = mysqli_query($connection, $delete_user_query);
-
-if(mysqli_errno($connection)){
-    $_SESSION['delete-user'] = "couldnt delete  {$user['firstname']} {$user['lastname']}";
-}
-else{
-
-    $_SESSION['delete-user-success'] = "{$user['firstname']} {$user['lastname']} deleted";
-}
-
-
-}
-
-
-
+// 4️⃣ Redirect back to the manage users page
 header('location: ' . ROOT_URL . 'admin/manage-users.php');
 die();

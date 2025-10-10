@@ -17,10 +17,10 @@
 
 
 
-
+<script src="<?= ROOT_URL ?>js/index.js"></script>
 
 </body>
 </html>
 
 
-<script src="<?= ROOT_URL ?>js/index.js"></script>
+

@@ -1,63 +1,102 @@
+document.addEventListener('DOMContentLoaded', () => {
 
+    /*===================================
+      DASHBOARD SIDEBAR TOGGLE (Mobile)
+    ===================================*/
+    const sidebar = document.querySelector('aside');
+    const showSidebarBtn = document.querySelector('#show_sidebar_btn');
+    const hideSidebarBtn = document.querySelector('#hide_sidebar_btn');
 
-// dashboard page sidebar on mobile devices
+    if (sidebar && showSidebarBtn && hideSidebarBtn) {
+        // Sidebar transition
+        sidebar.style.transition = 'left 0.3s ease';
 
-const sidebar = document.querySelector('aside');
-const showSidebarBtn = document.querySelector('#show_sidebar_btn');
-const hideSidebarBtn = document.querySelector('#hide_sidebar_btn');
+        const isMobile = () => window.innerWidth <= 1024;
 
+        const initSidebar = () => {
+            if (isMobile()) {
+                sidebar.style.left = '-100%';
+                showSidebarBtn.style.display = 'inline-block';
+                hideSidebarBtn.style.display = 'none';
+            } else {
+                sidebar.style.left = '0';
+                showSidebarBtn.style.display = 'none';
+                hideSidebarBtn.style.display = 'none';
+            }
+        }
 
-// shows sidebar on mobile screens
-const showSidebar=()=>{
+        const showSidebar = () => {
+            sidebar.style.left = '0';
+            showSidebarBtn.style.display = 'none';
+            hideSidebarBtn.style.display = 'inline-block';
+        }
 
-    sidebar.style.left='0'
-    showSidebarBtn.style.display = 'none'
-    hideSidebarBtn.style.display = 'inline-block'
-}
+        const hideSidebar = () => {
+            sidebar.style.left = '-100%';
+            showSidebarBtn.style.display = 'inline-block';
+            hideSidebarBtn.style.display = 'none';
+        }
 
-// hides sidebar on mobile screens
-const hideSidebar =()=>{
+        // Initialize sidebar on load and resize
+        initSidebar();
+        window.addEventListener('resize', initSidebar);
 
-sidebar.style.left = '-100%'
-    showSidebarBtn.style.display = 'inine-block'
-    hideSidebarBtn.style.display = 'none'
+        showSidebarBtn.addEventListener('click', showSidebar);
+        hideSidebarBtn.addEventListener('click', hideSidebar);
+    }
 
-}
+    /*===================================
+      MOBILE NAV MENU TOGGLE
+    ===================================*/
+    const navItems = document.querySelector('.nav_items');
+    const openNavBtn = document.querySelector('#open_nav_btn');
+    const closeNavBtn = document.querySelector('#close_nav_btn');
 
+    if (navItems && openNavBtn && closeNavBtn) {
 
-showSidebarBtn.addEventListner('click', showSidebar);
+        const isMobile = () => window.innerWidth <= 1024;
 
-hideSidebarBtn.addEventListener('click', hideSidebar);
+        const initNav = () => {
+            if (isMobile()) {
+                navItems.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                navItems.style.opacity = '0';
+                navItems.style.transform = 'translateY(-20px)';
+                navItems.style.display = 'none';
+                openNavBtn.style.display = 'inline-block';
+                closeNavBtn.style.display = 'none';
+            } else {
+                navItems.style.display = 'flex';
+                navItems.style.opacity = '1';
+                navItems.style.transform = 'translateY(0)';
+                openNavBtn.style.display = 'none';
+                closeNavBtn.style.display = 'none';
+            }
+        }
 
+        const openNav = () => {
+            navItems.style.display = 'flex';
+            setTimeout(() => {
+                navItems.style.opacity = '1';
+                navItems.style.transform = 'translateY(0)';
+            }, 10);
+            openNavBtn.style.display = 'none';
+            closeNavBtn.style.display = 'inline-block';
+        }
 
-const navItems = document.querySelector('.nav_items');
-const openNavBtn = document.querySelector('#open_nav_btn');
-const closeNavBtn = document.querySelector('#close_nav_btn');
+        const closeNav = () => {
+            navItems.style.opacity = '0';
+            navItems.style.transform = 'translateY(-20px)';
+            setTimeout(() => navItems.style.display = 'none', 300);
+            openNavBtn.style.display = 'inline-block';
+            closeNavBtn.style.display = 'none';
+        }
 
-//opens nav dropdown
-const openNav = () => {
+        // Initialize nav on load and resize
+        initNav();
+        window.addEventListener('resize', initNav);
 
-navItems.style.display = 'flex';
-openNavBtn.style.display = 'none';
-closeNavBtn.style.display = 'inline-block';
+        openNavBtn.addEventListener('click', openNav);
+        closeNavBtn.addEventListener('click', closeNav);
+    }
 
-
-}
-
-
-openNavBtn.addEventListener('click', openNav);
-
-
-//closes nav dropdown
-const closeNav = () => {
-
-navItems.style.display = 'none';
-openNavBtn.style.display = 'inline-block';
-closeNavBtn.style.display = 'none';
-
-
-
-
-}
-closeNavBtn.addEventListener('click', closeNav);
-
+});

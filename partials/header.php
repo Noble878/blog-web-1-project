@@ -2,6 +2,16 @@
 
 require 'config/database.php';
 
+// fetch current user from database if user is logged in
+if(isset($_SESSION['user-id'])){
+    $id = filter_var($_SESSION['user-id'], FILTER_SANITIZE_NUMBER_INT);
+    $query = "SELECT avatar FROM users WHERE id=$id";
+    $result = mysqli_query($connection, $query);
+    $avatar = mysqli_fetch_assoc($result);
+}
+
+
+
 ?>
 
 
@@ -40,7 +50,7 @@ require 'config/database.php';
 
     <li class="nav_profile">
         <div class="avatar">
-          <img src="/images/ape.jpg" class="avatarImg" alt="Profile Avatar">
+          <img src="<?= ROOT_URL . 'images/' . $avatar['avatar'] ?>" class="avatarImg" alt="Profile Avatar">
         </div>
 
         <ul class="dropdown">

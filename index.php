@@ -62,7 +62,7 @@ $author = mysqli_fetch_assoc($author_result);
 
 
     <div class="post_author_avatar">
-<img src="/images/<?= $author['avatar'] ?>" class="avatarImg" alt="">
+<img src="./images/<?= $author['avatar'] ?>" class="avatarImg" alt="">
 
 
     </div>
@@ -134,7 +134,7 @@ $author = mysqli_fetch_assoc($author_result);
 ?> 
 
 <div class="post_author_avatar">
-<img src="/images/<?= $author['avatar'] ?>" class="avatarImg" alt="">
+<img src="./images/<?= $author['avatar'] ?>" class="avatarImg" alt="">
 
 </div>
 <div class="post_author_info">

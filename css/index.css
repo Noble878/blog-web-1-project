@@ -1,15 +1,16 @@
 :root {
-    --background-color: #e7dfd8;       /* main background */
-    --section-bg-color: #FFFFFF;        /* post and card background */
-    --text-color:#281f15;              /* main text */
-    --secondary-text-color: #444444;    /* secondary text */
-    --accent-color: #0077CC;            /* links/buttons */
-    --accent-hover-color: #005A99;      /* hover effect for links/buttons */
-    --hover-color:#d9cfc3;
+    --background-color: #121212;       /* main background (dark gray) */
+--section-bg-color: #1e1e1e;       /* post and card background (slightly lighter dark) */
+--text-color: #e0e0e0;             /* main text (light for readability) */
+--secondary-text-color: #b0b0b0;   /* secondary/muted text */
+--accent-color: #03dac6;           /* links/buttons accent (teal) */
+--accent-hover-color: #018786;     /* hover effect for links/buttons */
+--hover-color: #2c2c2c;            /* hover effect for cards/buttons */
+
 
     --container-width-lg: 74%;
     --container-width-md: 88%;
-    --form-width: 50%;
+    --form-width: 70%;
     --transition: all 0.2s ease-in-out;
 
     --card-border-radius-1: 0;
@@ -134,7 +135,7 @@ font-size: 1rem;}
 
 a{
 
-color: var(--text-color);
+color: var(--accent-color);
 transition: var(--transition);
 
 
@@ -192,7 +193,7 @@ width: 2.5rem;
 height: 2.5rem; 
 border-radius: 50%;
 overflow: hidden;
-border: 0.3rem solid var(--text-color);
+border: 0.3rem solid var(--secondary-text-color);
 
 
 
@@ -286,7 +287,8 @@ font-size: 0.9rem;
 text-align: center;
 background:var(--background-color) ;
 color: var(--text-color);
-text-decoration: underline;
+ text-decoration: underline;
+
 
 
 
@@ -294,8 +296,9 @@ text-decoration: underline;
 
 .category_button:hover{
 
-    background:var(--hover-color) ;
-    color: var(--text-color);
+    background:var(--background-color) ;
+    color: var(--accent-hover-color);
+   
 }
 
 
@@ -361,8 +364,17 @@ height: fit-content;
     grid-template-columns:repeat(3, 1fr);
     gap: 5rem;
     margin-bottom: 5rem;
+    margin-top: 5rem;
     
     }
+
+    /*.posts_container > h2 > a:hover{
+
+        text-decoration: underline;
+        transition: var(--transition);
+        color: var(--accent-hover-color);
+        
+        }*/
 
 
 
@@ -482,10 +494,13 @@ font-size: 0.8;
 .btn.danger{
 
 
-background: red;
+background: #b00020;
 color: lightgrey;
 
 }
+
+.btn:hover{
+background-color: var(--accent-hover-color);}
 
 
 
@@ -572,14 +587,14 @@ border-radius: var(--card-border-radius-2);}
 
 .alert_message.error{
 
-background-color: red;
+background-color: #b00020;
 color:var(--text-color);
 
 }
 
 .alert_message.success{
 
-background-color: rgb(72, 255, 0);
+background-color:  #388e3c;
 color: var(--text-color);
 
 }
@@ -611,9 +626,11 @@ align-items: center;
 }
 
 
+
+
 input, textarea, select{
 
-padding: 0,8rem 1.4rem;
+padding: 0 0.8rem 1.4rem;
 background-color: var(--hover-color);
 border-radius: var(--card-border-radius-2);
 resize: none;

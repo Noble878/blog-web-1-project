@@ -2,34 +2,37 @@
 
 require 'config/database.php';
 
-if(isset($_GET['id'])){
+// check if the category ID is passed through the URL
+if (isset($_GET['id'])) {
 
-$id = filter_var($_GET['id'], FILTER_SANITIZE_NUMBER_INT);
+    // clean the category ID from the URL
+    $id = filter_var($_GET['id'], FILTER_SANITIZE_NUMBER_INT);
 
-// update category_id of posts that belong to this category to id of uncategorized category
+    // 1️⃣ Update all posts that belong to this category
+    // change their category to the "Uncategorized" category (ID = 6)
+    $update_stmt = $connection->prepare("UPDATE posts SET category_id = 6 WHERE category_id = ?");
+    $update_stmt->bind_param("i", $id);
+    $update_stmt->execute();
 
-$update_query = "UPDATE posts SET category_id=6 WHERE category_id=$id";
-$update_result = mysqli_query($connection, $update_query);
+    // check if the update query ran successfully
+    if (!$update_stmt->errno) {
 
-if(!mysqli_errno($connection)) {
-    
-// delete category
+        // 2️⃣ Delete the category itself
+        $delete_stmt = $connection->prepare("DELETE FROM categories WHERE id = ? LIMIT 1");
+        $delete_stmt->bind_param("i", $id);
+        $delete_stmt->execute();
 
-$query = "DELETE FROM categories WHERE id=$id LIMIT 1";
-$result = mysqli_query($connection, $query);
-$_SESSION['delete-category-success'] = "category deleted successfully";
+        // if deletion works, set success message
+        if (!$delete_stmt->errno) {
+            $_SESSION['delete-category-success'] = "category deleted successfully";
+        }
 
+        $delete_stmt->close();
+    }
 
-
+    $update_stmt->close();
 }
 
-
-
-
-
-
-
-}
-
+// redirect back to manage categories page
 header('location: ' . ROOT_URL . 'admin/manage-categories.php');
 die();

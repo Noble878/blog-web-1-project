@@ -3,7 +3,8 @@
 require 'config/database.php';
 
 // make sure edit-post button was clicked
-if(isset($_POST['submit'])) {
+if (isset($_POST['submit'])) {
+    // get and sanitize form data
     $id = filter_var($_POST['id'], FILTER_SANITIZE_NUMBER_INT);
     $title = filter_var($_POST['title'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
     $body = filter_var($_POST['body'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -13,39 +14,34 @@ if(isset($_POST['submit'])) {
     $previous_thumbnail_name = filter_var($_POST['previous_thumbnail_name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
     // set is_featured to 0 if unchecked
-    $is_featured = $is_featured == 1 ?: 0;
+    $is_featured = $is_featured == 1 ? 1 : 0;
 
     // validate input values
-    if(!$title) {
-        $_SESSION['edit-post'] = "Couldn't update post. Invalid form data on edit post page";
-    } elseif (!$category_id) {
-        $_SESSION['edit-post'] = "Couldn't update post. Invalid form data on edit post page";
-    } elseif (!$body) {
+    if (!$title || !$category_id || !$body) {
         $_SESSION['edit-post'] = "Couldn't update post. Invalid form data on edit post page";
     } else {
         // delete existing thumbnail if new thumbnail is provided
-        if($thumbnail['name']) {
-            
-           $previous_thumbnail_path = '../images/' . $previous_thumbnail_name;
-            if($previous_thumbnail_path) {
+        if ($thumbnail['name']) {
+            $previous_thumbnail_path = '../images/' . $previous_thumbnail_name;
+
+            // delete old thumbnail if exists
+            if ($previous_thumbnail_path) {
                 unlink($previous_thumbnail_path);
             }
 
-            // WORK ON NEW THUMBNAIL
             // rename image
             $time = time(); // make each image name unique using current timestamp
             $thumbnail_name = $time . $thumbnail['name'];
             $thumbnail_tmp_name = $thumbnail['tmp_name'];
             $thumbnail_destination_path = '../images/' . $thumbnail_name;
 
-            // make sure file is an image
+            // allowed image extensions
             $allowed_files = ['png', 'jpg', 'jpeg'];
-            $extension = explode('.', $thumbnail_name);
-            $extension = end($extension);
-            if(in_array($extension, $allowed_files)) {
-                // make sure image is not too large (2mb+)
-                if($thumbnail['size'] < 2_000_000) {
-                    // upload thumbnail
+            $extension = strtolower(pathinfo($thumbnail_name, PATHINFO_EXTENSION));
+
+            // make sure file is valid and not too large
+            if (in_array($extension, $allowed_files)) {
+                if ($thumbnail['size'] < 2_000_000) {
                     move_uploaded_file($thumbnail_tmp_name, $thumbnail_destination_path);
                 } else {
                     $_SESSION['edit-post'] = "Couldn't update post. Thumbnail size too big. Should be less than 2mb";
@@ -56,33 +52,34 @@ if(isset($_POST['submit'])) {
         }
     }
 
-    if($_SESSION['edit-post']) {
-        // redirect to manage posts page if there was a problem
+    // if there was a problem, redirect back
+    if (isset($_SESSION['edit-post'])) {
         header('location: ' . ROOT_URL . 'admin/manage-posts.php');
         die();
     } else {
-        // set thumbnail name if a new one was uploaded, else keep old thumbnail name
+        // set thumbnail name if a new one was uploaded, else keep old one
         $thumbnail_to_insert = $thumbnail_name ?? $previous_thumbnail_name;
 
-        // iset all posts' is_featured to 0 if this post is featured
-        if($is_featured == 1) {
-            $zero_all_is_featured_query = "UPDATE posts SET is_featured=0";
-            $zero_all_is_featured_result = mysqli_query($connection, $zero_all_is_featured_query);
+        // if this post is featured, set all other posts' is_featured to 0
+        if ($is_featured == 1) {
+            $stmt = $connection->prepare("UPDATE posts SET is_featured = 0");
+            $stmt->execute();
         }
 
-        // update post
-        $query = "UPDATE posts SET title='$title', body='$body', thumbnail='$thumbnail_to_insert', category_id=$category_id, is_featured=$is_featured WHERE id=$id LIMIT 1";
-        $result = mysqli_query($connection, $query);
+        // update post in database using prepared statement
+        $stmt = $connection->prepare("UPDATE posts SET title = ?, body = ?, thumbnail = ?, category_id = ?, is_featured = ? WHERE id = ? LIMIT 1");
+        $stmt->bind_param("sssiii", $title, $body, $thumbnail_to_insert, $category_id, $is_featured, $id);
+        $stmt->execute();
 
-       
+        // check for errors
+        if (!$stmt->errno) {
+            $_SESSION['edit-post-success'] = "Post updated successfully";
+        }
+
+        $stmt->close();
     }
+}
 
-     if(!mysqli_errno($connection)) {
-
-
-        $_SESSION['edit-post-success'] = "Post updated successfully";
-       
-     }}
-
-        header('location: ' . ROOT_URL . 'admin/manage-posts.php');
-        die();
+// redirect back to manage posts page
+header('location: ' . ROOT_URL . 'admin/manage-posts.php');
+die();

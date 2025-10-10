@@ -30,7 +30,7 @@ if(isset($_GET['id'])) {
 <div class="container form_section_container">
 <h2>Edit Post</h2>
 
-<form action="<?= ROOT_URL ?>/admin/edit-post-logic.php" enctype="multipart/form-data" method="POST">
+<form action="<?= ROOT_URL ?>admin/edit-post-logic.php" enctype="multipart/form-data" method="POST">
 
 <input type="hidden" name="id" value="<?= $post['id']?>" >  
 <input type="hidden" name="previous_thumbnail_name" value="<?= $post['thumbnail'] ?>">
